@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Peelable Stickers</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4efe6;--ink:#2b2823;--mute:#a59d8e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#2a2722;--ink:#f4efe6;--mute:#6f685c}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+section{padding:24px 16px}
+.board{position:relative;max-width:1200px;margin:0 auto;height:clamp(520px,80vh,760px);overflow:hidden;border-radius:22px;background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.55),transparent 70%),var(--bg);box-shadow:inset 0 0 0 1px rgba(120,100,70,.18),inset 0 8px 30px rgba(120,100,70,.12)}
+.hint{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;color:var(--mute)}
+.hint h2{font-size:clamp(34px,7vw,76px);font-weight:400;margin:0;letter-spacing:-.02em}.hint p{margin:8px 0 0;font:14px system-ui,sans-serif}
+button{position:absolute;top:14px;right:14px;z-index:99999;font:13px system-ui,sans-serif;padding:8px 14px;border-radius:99px;border:1px solid rgba(120,100,70,.3);background:rgba(255,253,247,.85);color:#2b2823;cursor:pointer}
+.st{position:absolute;left:0;top:0;touch-action:none;cursor:grab;will-change:transform}
+.st.g{cursor:grabbing}
+.st>div{position:absolute;inset:0;pointer-events:none}
+.st img{width:100%;height:100%;display:block;-webkit-user-drag:none;pointer-events:none}
+.fl{position:absolute;left:0;top:0;transform-origin:0 0;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+</style></head><body><section><div class="board" id="b"><div class="hint"><h2>Peel me off.</h2><p>Grab a sticker and pull</p></div><button id="snd">Sound on</button></div></section>
+<script>
+const P={
+cl:"M54.375 118.75L56.125 111L58.125 101L59.75 93L61.25 83.125L62.125 79.875L62 79.625L61.375 79.75L53.875 90L42.5 105.375L33.5 114.875L31.375 115.75L27.625 113.875L28 110.375L30.125 107.375L42.5 91.5L50 81.625L54.875 76L54.75 75.25H54.5L21.5 96.75L15.625 97.5L13 95.125L13.375 91.25L14.625 90L24.5 83.125L49.125 69.375L49.5 68.125L49.125 67.5H47.875L43.75 67.25L29.75 66.875L17.625 66.375L5.75 65.75L2.75 65.125L0 61.375L0.25 59.5L2.75 57.875L6.375 58.125L14.25 58.75L26.125 59.5L34.75 60L47.5 61.375H49.5L49.75 60.5L49.125 60L48.625 59.5L36.25 51.25L23 42.5L16 37.375L12.25 34.75L10.375 32.375L9.625 27.125L13 23.375L17.625 23.75L18.75 24L23.375 27.625L33.25 35.25L46.25 44.875L48.125 46.375L49 45.875V45.5L48.125 44.125L41.125 31.375L33.625 18.375L30.25 13L29.375 9.75C29.0417 8.625 28.875 7.375 28.875 6L32.75 0.750006L34.875 0L40.125 0.750006L42.25 2.625L45.5 10L50.625 21.625L58.75 37.375L61.125 42.125L62.375 46.375L62.875 47.75H63.75V47L64.375 38L65.625 27.125L66.875 13.125L67.25 9.125L69.25 4.375L73.125 1.87501L76.125 3.25L78.625 6.875L78.25 9.125L76.875 18.75L73.875 33.875L72 44.125H73.125L74.375 42.75L79.5 36L88.125 25.25L91.875 21L96.375 16.25L99.25 14H104.625L108.5 19.875L106.75 26L101.25 33L96.625 38.875L90 47.75L86 54.875L86.375 55.375H87.25L102.125 52.125L110.25 50.75L119.75 49.125L124.125 51.125L124.625 53.125L122.875 57.375L112.625 59.875L100.625 62.25L82.75 66.5L82.5 66.625L82.75 67L90.75 67.75L94.25 68H102.75L118.5 69.125L122.625 71.875L125 75.125L124.625 77.75L118.25 80.875L109.75 78.875L89.75 74.125L83 72.5H82V73L87.75 78.625L98.125 88L111.25 100.125L111.875 103.125L110.25 105.625L108.5 105.375L97 96.625L92.5 92.75L82.5 84.375H81.875V85.25L84.125 88.625L96.375 107L97 112.625L96.125 114.375L92.875 115.5L89.5 114.875L82.25 104.875L74.875 93.5L68.875 83.375L68.25 83.875L64.625 121.625L63 123.5L59.25 125L56.125 122.625L54.375 118.75Z",
+no1:"M6.017 4.313l55.333 -4.087c6.797 -0.583 8.543 -0.19 12.817 2.917l17.663 12.443c2.913 2.14 3.883 2.723 3.883 5.053v68.243c0 4.277 -1.553 6.807 -6.99 7.193L24.467 99.967c-4.08 0.193 -6.023 -0.39 -8.16 -3.113L3.3 79.94c-2.333 -3.113 -3.3 -5.443 -3.3 -8.167V11.113c0 -3.497 1.553 -6.413 6.017 -6.8z",
+no2:"M61.35 0.227l-55.333 4.087C1.553 4.7 0 7.617 0 11.113v60.66c0 2.723 0.967 5.053 3.3 8.167l13.007 16.913c2.137 2.723 4.08 3.307 8.16 3.113l64.257 -3.89c5.433 -0.387 6.99 -2.917 6.99 -7.193V20.64c0 -2.21 -0.873 -2.847 -3.443 -4.733L74.167 3.143c-4.273 -3.107 -6.02 -3.5 -12.817 -2.917zM25.92 19.523c-5.247 0.353 -6.437 0.433 -9.417 -1.99L8.927 11.507c-0.77 -0.78 -0.383 -1.753 1.557 -1.947l53.193 -3.887c4.467 -0.39 6.793 1.167 8.54 2.527l9.123 6.61c0.39 0.197 1.36 1.36 0.193 1.36l-54.933 3.307 -0.68 0.047zM19.803 88.3V30.367c0 -2.53 0.777 -3.697 3.103 -3.893L86 22.78c2.14 -0.193 3.107 1.167 3.107 3.693v57.547c0 2.53 -0.39 4.67 -3.883 4.863l-60.377 3.5c-3.493 0.193 -5.043 -0.97 -5.043 -4.083zm59.6 -54.827c0.387 1.75 0 3.5 -1.75 3.7l-2.91 0.577v42.773c-2.527 1.36 -4.853 2.137 -6.797 2.137 -3.107 0 -3.883 -0.973 -6.21 -3.887l-19.03 -29.94v28.967l6.02 1.363s0 3.5 -4.857 3.5l-13.39 0.777c-0.39 -0.78 0 -2.723 1.357 -3.11l3.497 -0.97v-38.3L30.48 40.667c-0.39 -1.75 0.58 -4.277 3.3 -4.473l14.367 -0.967 19.8 30.327v-26.83l-5.047 -0.58c-0.39 -2.143 1.163 -3.7 3.103 -3.89l13.4 -0.78z",
+re1:"M18.91 6.633q-.367-.126-.74-.234.062-.252.115-.506c.56-2.72.194-4.912-1.058-5.634-1.2-.692-3.162.03-5.144 1.755q-.293.255-.572.525-.187-.18-.38-.352C9.053.344 6.97-.432 5.72.29 4.523.984 4.168 3.045 4.67 5.623q.077.383.17.762c-.293.084-.578.173-.85.268-2.435.85-3.99 2.18-3.99 3.56 0 1.425 1.67 2.855 4.206 3.72q.308.106.622.196-.102.407-.18.82c-.482 2.533-.106 4.545 1.09 5.235 1.234.712 3.306-.02 5.325-1.784q.24-.208.48-.442.302.293.62.568c1.956 1.682 3.886 2.36 5.08 1.67 1.235-.715 1.636-2.876 1.115-5.505q-.06-.3-.138-.614.218-.064.428-.133C21.285 13.07 23 11.657 23 10.213c0-1.386-1.605-2.725-4.09-3.58z",
+re2:"M12.73 2.756c1.698-1.478 3.285-2.06 4.01-1.644.77.444 1.068 2.235.584 4.584q-.047.23-.103.457a23.538 23.538 0 0 0-3.076-.486A23.08 23.08 0 0 0 12.2 3.24q.258-.248.528-.484zM6.79 11.39q.313.604.653 1.19.347.6.722 1.183a20.922 20.922 0 0 1-2.12-.34c.204-.657.454-1.34.746-2.032zm0-2.31c-.286-.678-.53-1.345-.73-1.99.655-.147 1.355-.267 2.084-.358q-.366.57-.705 1.16-.34.586-.65 1.188zm.522 1.156q.454-.945.98-1.854.522-.91 1.114-1.775c.684-.052 1.385-.08 2.094-.08.712 0 1.414.028 2.098.08q.585.865 1.108 1.77.526.906.992 1.845-.46.948-.988 1.862-.523.908-1.104 1.78c-.682.05-1.387.074-2.106.074-.716 0-1.412-.022-2.082-.066q-.596-.87-1.124-1.783-.526-.91-.982-1.854zm8.25 2.34q.346-.603.666-1.22A20.867 20.867 0 0 1 17 13.38a20.852 20.852 0 0 1-2.145.365q.364-.578.706-1.17zm.656-3.495q-.318-.604-.66-1.196-.338-.582-.7-1.15c.733.093 1.436.216 2.097.367a20.96 20.96 0 0 1-.737 1.98zM11.51 3.945a21.013 21.013 0 0 1 1.354 1.634q-1.358-.065-2.718 0c.447-.59.905-1.138 1.365-1.634zM6.214 1.14c.77-.445 2.47.19 4.264 1.783.115.102.23.208.345.318a23.545 23.545 0 0 0-1.96 2.426 24.008 24.008 0 0 0-3.068.477q-.088-.352-.158-.71v.002c-.433-2.21-.146-3.876.577-4.294zM5.09 13.183q-.285-.082-.566-.177A8.324 8.324 0 0 1 1.84 11.58a2.03 2.03 0 0 1-.857-1.368c0-.837 1.248-1.905 3.33-2.63q.393-.138.792-.25a23.565 23.565 0 0 0 1.12 2.904 23.922 23.922 0 0 0-1.134 2.946zm5.326 4.48a8.322 8.322 0 0 1-2.575 1.61 2.03 2.03 0 0 1-1.612.062c-.725-.42-1.027-2.034-.616-4.2q.074-.385.168-.764a23.104 23.104 0 0 0 3.1.448 23.91 23.91 0 0 1 1.974 2.44q-.214.207-.438.403zm1.122-1.112c-.466-.502-.93-1.058-1.384-1.656q.66.026 1.346.026.703 0 1.388-.03a20.894 20.894 0 0 1-1.35 1.66zm5.967 1.367a2.03 2.03 0 0 1-.753 1.428c-.725.42-2.275-.126-3.947-1.564q-.287-.246-.578-.526a23.09 23.09 0 0 0 1.928-2.448 22.936 22.936 0 0 0 3.115-.48q.07.284.124.556a8.32 8.32 0 0 1 .11 3.035zm.834-4.907c-.127.042-.256.082-.388.12a23.06 23.06 0 0 0-1.164-2.913 23.05 23.05 0 0 0 1.12-2.87c.234.067.463.14.683.215 2.13.732 3.428 1.816 3.428 2.65 0 .89-1.403 2.044-3.68 2.798z",
+re3:"M11.5 8.159a2.054 2.054 0 1 1-2.054 2.052A2.054 2.054 0 0 1 11.5 8.16",
+gp1:"M508.749 317.399C516.777 287.314 508.991 253.884 485.389 230.282C461.788 206.681 428.36 198.895 398.273 206.923C376.231 184.928 343.39 174.956 311.148 183.596C278.906 192.234 255.45 217.292 247.36 247.361C217.291 255.451 192.233 278.91 183.595 311.149C174.957 343.391 184.927 376.232 206.924 398.274C198.896 428.359 206.683 461.789 230.284 485.391C253.885 508.992 287.313 516.779 317.401 508.75C339.442 530.745 372.286 540.717 404.525 532.079C436.767 523.441 460.223 498.384 468.313 468.315C498.383 460.224 523.44 436.766 532.078 404.526C540.716 372.285 530.747 339.443 508.749 317.402V317.399Z",
+gp2:"M470.899 244.776C486.892 260.77 493.488 282.601 490.687 303.412L415.577 260.046C412.411 258.218 408.509 258.218 405.345 260.046L317.401 310.82V277.526C317.401 275.191 318.652 273.005 320.676 271.837L387.644 233.174C414.178 218.353 448.346 222.223 470.901 244.776H470.899ZM357.837 311.144L398.275 334.491V381.185L357.837 404.532L317.398 381.185V334.491L357.837 311.144ZM264.776 269.693C265.207 239.305 285.644 211.649 316.453 203.393C338.3 197.54 360.505 202.744 377.127 215.573L302.014 258.937C298.848 260.764 296.898 264.144 296.898 267.798V369.346L268.065 352.699C266.043 351.531 264.776 349.353 264.776 347.017V269.691V269.693ZM203.391 316.454C209.244 294.608 224.854 277.978 244.276 269.999V356.73C244.276 360.384 246.226 363.763 249.392 365.591L337.337 416.365L308.503 433.013C306.481 434.181 303.961 434.188 301.939 433.02L234.971 394.357C208.868 378.789 195.138 347.261 203.391 316.454ZM244.775 470.9C228.781 454.906 222.186 433.075 224.986 412.264L300.096 455.63C303.263 457.457 307.164 457.457 310.328 455.63L398.273 404.856V438.149C398.273 440.485 397.022 442.671 394.997 443.839L328.029 482.502C301.495 497.322 267.327 493.452 244.772 470.9H244.775ZM450.897 445.982C450.466 476.371 430.029 504.027 399.22 512.283C377.373 518.136 355.168 512.932 338.547 500.102L413.659 456.738C416.826 454.911 418.775 451.532 418.775 447.877V346.329L447.609 362.977C449.631 364.145 450.897 366.323 450.897 368.659V445.985V445.982ZM512.282 399.221C506.429 421.068 490.819 437.697 471.397 445.676V358.946C471.397 355.292 469.448 351.912 466.281 350.085L378.336 299.311L407.17 282.663C409.192 281.495 411.712 281.487 413.734 282.655L480.702 321.318C506.805 336.887 520.536 368.415 512.282 399.221Z"};
+const fg=[["M66 234C66 210.804 84.804 192 108 192H150V234C150 257.196 131.196 276 108 276C84.804 276 66 257.196 66 234Z","#24CB71"],["M150 24V108H192C215.196 108 234 89.196 234 66C234 42.804 215.196 24 192 24H150Z","#FF7237"],["M233.65 150A42 42 0 1 1 149.65 150A42 42 0 1 1 233.65 150Z","#00B6FF"],["M66 66C66 89.196 84.804 108 108 108H150V24H108C84.804 24 66 42.804 66 66Z","#FF3737"],["M66 150C66 173.196 84.804 192 108 192H150V108H108C84.804 108 66 126.804 66 150Z","#874FFF"]];
+const W='<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 300 300">';
+const pl=(a,k,sw,col,fill)=>{const t=`<g transform="${k}">`;return W+t+`<path d="${a.cut}" fill="${col}" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round"/></g>`+t+fill+'</g></svg>'};
+const SV={
+framer:W+'<g fill="#FFFDF7" stroke="#FFFDF7" stroke-width="16" stroke-linejoin="round"><polygon points="74,27 226,27 226,103 150,103"/><polygon points="74,103 150,103 226,179 74,179"/><polygon points="74,179 150,179 150,255"/></g><g fill="#090909"><polygon points="74,27 226,27 226,103 150,103"/><polygon points="74,103 150,103 226,179 74,179"/><polygon points="74,179 150,179 150,255"/></g><path d="M75 22H223M69 111V174" fill="none" stroke="#fff" stroke-width="2" opacity=".9"/></svg>',
+figma:W+'<g fill="#fff" stroke="#fff" stroke-width="18" stroke-linejoin="round">'+fg.map(f=>`<path d="${f[0]}"/>`).join('')+'</g>'+fg.map(f=>`<path d="${f[0]}" fill="${f[1]}"/>`).join('')+'</svg>',
+notion:pl({cut:P.no1},'translate(39 34) scale(2.32)',6.896552,'#FFFDF7',`<path d="${P.no1}" fill="#fff"/><path d="${P.no2}" fill="#111" fill-rule="evenodd"/>`),
+claude:pl({cut:P.cl},'translate(25 25) scale(2)',6,'#FFFDF7',`<path d="${P.cl}" fill="#D97757"/>`),
+react:pl({cut:P.re1},'translate(29.25 42.567) scale(10.5)',1.333333,'#FFFDF7',`<g fill="#61DAFB"><path d="${P.re1}${P.re2.replace(/^M/,'M')}"/><path d="${P.re3}"/></g>`),
+chatgpt:pl({cut:P.gp1},'translate(-88.56 -88.56) scale(.666666667)',21,'#fff',`<path d="${P.gp1}${P.gp2}" fill="#111"/>`)};
+const U=k=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(SV[k]);
+const ITEMS=[['framer',.19,.32,1,-7],['figma',.5,.27,1.1,5],['notion',.8,.36,1.05,-4],['claude',.3,.72,1.15,8],['react',.62,.72,1.1,-9],['chatgpt',.87,.76,1,4]];
+
+/* ---------- audio ---------- */
+let ac,mst,nb,on=true,pk=null;
+function aInit(){if(ac){ac.state=='suspended'&&ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();mst=ac.createGain();mst.gain.value=on?1:0;mst.connect(ac.destination);nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){ac=null}}
+function burst(f,type,q,v,dur){if(!ac)return;const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=nb;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(mst);s.start(t,Math.random());s.stop(t+dur+.02)}
+const click=v=>burst(3500+Math.random()*2500,'highpass',1,.12*v,.025);
+function thump(v){if(!ac)return;burst(700,'lowpass',.7,.5*v,.14);const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(55,t+.1);g.gain.setValueAtTime(.35*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(mst);o.start(t);o.stop(t+.15)}
+function peelStart(){if(!ac||pk)return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;s.loop=true;f.type='bandpass';f.Q.value=.9;f.frequency.value=1800;g.gain.value=0;s.connect(f);f.connect(g);g.connect(mst);s.start();pk={s,f,g}}
+function peelSet(a,sp){if(!pk)return;const t=ac.currentTime;pk.g.gain.setTargetAtTime(Math.min(.35,sp*.012+a*.05),t,.03);pk.f.frequency.setTargetAtTime(1500+a*2800+sp*40,t,.05)}
+function peelStop(){if(!pk)return;const p=pk;pk=null;p.g.gain.setTargetAtTime(0,ac.currentTime,.04);p.s.stop(ac.currentTime+.25)}
+const sb=document.getElementById('snd');sb.onclick=e=>{on=!on;sb.textContent=on?'Sound on':'Sound off';if(mst)mst.gain.value=on?1:0};
+sb.onpointerdown=e=>e.stopPropagation();
+
+/* ---------- board ---------- */
+const bd=document.getElementById('b');let z=1,BW=0,BH=0;const ST=[],act=new Set();
+const sz=()=>Math.max(96,Math.min(200,BW*.21));
+class Sticker{
+ constructor(it){this.k=it[3];this.fx=it[1];this.fy=it[2];this.rot0=it[4];this.rot=it[4];this.x=0;this.y=0;this.vx=0;this.vy=0;this.sc=1;this.sv=0;this.lift=0;this.v=[0,0];this.state='idle';this.lm=0;
+ const e=this.el=document.createElement('div');e.className='st';e.innerHTML='<div class="bw"><img class="bs" draggable="false"></div><div class="fw"><div class="fl"></div></div>';
+ this.bs=e.querySelector('.bs');this.fw=e.querySelector('.fw');this.fl=e.querySelector('.fl');this.bw=e.querySelector('.bw');
+ const u=U(it[0]);this.bs.src=u;this.fl.style.maskImage=this.fl.style.webkitMaskImage=`url("${u}")`;
+ e.addEventListener('pointerdown',ev=>this.down(ev));e.addEventListener('pointermove',ev=>this.move(ev));e.addEventListener('pointerup',ev=>this.up(ev));e.addEventListener('pointercancel',ev=>this.up(ev));
+ e.addEventListener('dragstart',ev=>ev.preventDefault());e.addEventListener('contextmenu',ev=>ev.preventDefault());bd.appendChild(e)}
+ get S(){return sz()*this.k}
+ place(){const S=this.S;this.el.style.width=this.el.style.height=S+'px';this.x=this.fx*BW-S/2;this.y=this.fy*BH-S/2;this.draw()}
+ pt(ev){const r=bd.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]}
+ loc(p){const S=this.S,a=-this.rot*Math.PI/180,dx=p[0]-(this.x+S/2),dy=p[1]-(this.y+S/2),c=Math.cos(a),s=Math.sin(a);return[(dx*c-dy*s)/this.sc+S/2,(dx*s+dy*c)/this.sc+S/2]}
+ down(ev){ev.preventDefault();aInit();this.el.setPointerCapture(ev.pointerId);this.el.style.zIndex=++z;this.el.classList.add('g');
+  const p=this.pt(ev);this.id=ev.pointerId;this.lp=p;this.vx=this.vy=0;
+  if(this.state=='drag'||this.state=='settle'||this.state=='idle'||this.state=='back'){this.g=this.loc(p);this.state='peel';this.lm=0;this.sp=0}
+  act.add(this);start();peelStart();click(.6)}
+ move(ev){if(ev.pointerId!==this.id||!(this.state=='peel'||this.state=='drag'))return;const p=this.pt(ev),S=this.S;
+  this.vx=this.vx*.6+(p[0]-this.lp[0])*.4;this.vy=this.vy*.6+(p[1]-this.lp[1])*.4;this.lp=p;
+  if(this.state=='peel'){const q=this.loc(p);this.tv=[q[0]-this.g[0],q[1]-this.g[1]];
+   if(Math.hypot(...this.tv)>S*.62){this.state='drag';this.off=[p[0]-this.x,p[1]-this.y];thump(.25);peelStop()}}
+  else{this.tp=p}}
+ up(ev){if(ev.pointerId!==this.id)return;this.id=null;this.el.classList.remove('g');peelStop();
+  if(this.state=='drag'){this.state='settle';thump(Math.min(1,.5+Math.hypot(this.vx,this.vy)*.03))}
+  else if(this.state=='peel'){this.state='back';click(.8)}act.add(this);start()}
+ clampPos(){const S=this.S,m=S*.15;this.x=Math.max(-m,Math.min(BW-S+m,this.x));this.y=Math.max(-m,Math.min(BH-S+m,this.y))}
+ tick(){const S=this.S,st=this.state;
+  if(st=='peel'){const t=this.tv||[0,0];this.v[0]+=(t[0]-this.v[0])*.35;this.v[1]+=(t[1]-this.v[1])*.35;
+   const m=Math.hypot(...this.v),sp=Math.abs(m-this.lm);if(sp>10){click(Math.min(1,sp/30));this.lm=m}peelSet(m/S,sp);this.lift=Math.min(.5,m/S)}
+  else if(st=='drag'){const p=this.tp||this.lp;this.x=p[0]-this.off[0];this.y=p[1]-this.off[1];this.clampPos();this.v[0]*=.82;this.v[1]*=.82;this.lift+=(1-this.lift)*.2;this.sc+=(1.07-this.sc)*.2;
+   this.rot+=(this.rot0+Math.max(-10,Math.min(10,this.vx*.5))-this.rot)*.15}
+  else if(st=='back'){this.v[0]*=.8;this.v[1]*=.8;this.lift*=.85;if(Math.hypot(...this.v)<.5){this.v=[0,0];this.lift=0;this.state='idle'}}
+  else if(st=='settle'){this.x+=this.vx;this.y+=this.vy;this.vx*=.9;this.vy*=.9;const x0=this.x,y0=this.y;this.clampPos();if(this.x!=x0)this.vx*=-.4;if(this.y!=y0)this.vy*=-.4;
+   this.v[0]*=.8;this.v[1]*=.8;this.lift*=.88;this.sv+=(1-this.sc)*.3;this.sv*=.62;this.sc+=this.sv;this.rot+=(this.rot0-this.rot)*.1;
+   if(Math.hypot(this.vx,this.vy)<.1&&Math.abs(this.sc-1)<.002&&Math.abs(this.sv)<.002){this.sc=1;this.state='idle';this.fx=(this.x+S/2)/BW;this.fy=(this.y+S/2)/BH}}
+  this.draw();if(this.state=='idle')act.delete(this)}
+ draw(){const S=this.S,e=this.el.style,l=this.lift;e.transform=`translate(${this.x}px,${this.y}px) rotate(${this.rot}deg) scale(${this.sc})`;
+  this.bw.style.filter=`drop-shadow(0 ${1+l*14}px ${1.5+l*12}px rgba(60,45,20,${.28+l*.1}))`;
+  const[vx,vy]=this.v,len=Math.hypot(vx,vy);
+  if(len<2){this.bs.style.clipPath='none';this.fw.style.display='none';return}
+  const n=[vx/len,vy/len],m=Math.min(len,S),g=this.g,M=[g[0]+n[0]*m/2,g[1]+n[1]*m/2],a=n[0],b=n[1],nm=n[0]*M[0]+n[1]*M[1];
+  const half=sg=>{const B=1500,p=[-b,a],q=(u,w)=>`${M[0]+p[0]*u+a*w}px ${M[1]+p[1]*u+b*w}px`;return`polygon(${q(B,0)},${q(-B,0)},${q(-B,sg*B)},${q(B,sg*B)})`};
+  this.bs.style.clipPath=half(1);this.fw.style.display='block';this.fw.style.filter=`drop-shadow(0 ${3+l*6}px ${5+l*6}px rgba(50,35,10,.35))`;
+  const f=this.fl.style;f.width=f.height=S+'px';f.clipPath=half(-1);f.transform=`matrix(${1-2*a*a},${-2*a*b},${-2*a*b},${1-2*b*b},${2*nm*a},${2*nm*b})`;
+  const th=Math.atan2(-a,b),L=S*(Math.abs(Math.sin(th))+Math.abs(Math.cos(th))),fp=-((M[0]-S/2)*a+(M[1]-S/2)*b)+L/2;
+  f.background=`linear-gradient(${th*180/Math.PI}deg,#8d8678 ${fp-2}px,#fffdf7 ${fp+8}px,#f3efe4 ${fp+50}px,#e2ddcf 100%)`}
+}
+let raf=0;function start(){if(!raf)raf=requestAnimationFrame(loop)}
+function loop(){raf=0;act.forEach(s=>s.tick());if(act.size)raf=requestAnimationFrame(loop)}
+function layout(){BW=bd.clientWidth;BH=bd.clientHeight;ST.forEach(s=>{if(s.state=='idle'||!s.el.style.width)s.place();else{s.el.style.width=s.el.style.height=s.S+'px';s.clampPos();s.draw()}})}
+ITEMS.forEach(it=>ST.push(new Sticker(it)));layout();addEventListener('resize',layout);
+</script></body></html>
